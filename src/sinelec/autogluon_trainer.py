@@ -190,7 +190,7 @@ def _load_predictor_class():
     except ImportError as exc:
         raise AutoGluonUnavailable(
             "AutoGluon Tabular is optional. Install with: "
-            "python -m pip install -e ".[autogluon,dev]""
+            "python -m pip install -e '.[autogluon,dev]'" "
         ) from exc
     return TabularPredictor
 
@@ -277,7 +277,6 @@ def train_autogluon(config_path: str | Path) -> dict[str, Any]:
     predictor_class = _load_predictor_class()
 
     seed = int(config.get("project", {}).get("seed", 42))
-    experiment_cfg = config.get("experiment", {})
     run_id = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:8]}"
     output_root = resolve_path(config.get("paths", {}).get("outputs", "outputs"), root)
     run_dir = output_root / "autogluon" / run_id
