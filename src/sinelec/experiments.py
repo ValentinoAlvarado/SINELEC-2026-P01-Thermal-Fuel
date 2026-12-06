@@ -32,11 +32,10 @@ def _file_hash(path: Path) -> str:
             digest.update(chunk)
     return digest.hexdigest()
 
-def _raw_source_provenance(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
+def _raw_source_provenance(raw_dir: Path) -> tuple[list[dict[str, Any]], list[str]]:
     """Read source sidecars without changing raw source files."""
     records: list[dict[str, Any]] = []
     warnings: list[str] = []
-    raw_dir = root / "data" / "raw"
     if not raw_dir.is_dir():
         return records, warnings
     for sidecar in sorted(raw_dir.glob("*.provenance.json")):
@@ -76,7 +75,9 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
     else:
         warnings.append(f"Dataset not found: {dataset_path}")
     device_info = detect_device(config.get("execution", {}).get("device", "auto"))
-    source_records, source_warnings = _raw_source_provenance(root)
+    source_records, source_warnings = _raw_source_provenance(
+        resolve_path(config.get("paths", {}).get("raw", "data/raw"), root)
+    )
     warnings.extend(source_warnings)
     manifest = {
         "experiment_id": run_id, "created_at_utc": datetime.now(timezone.utc).isoformat(),
