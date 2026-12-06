@@ -77,7 +77,7 @@ def test_hash_mismatch_does_not_write_raw_file(monkeypatch, tmp_path):
     source = source_metadata(payload)
     source["sha256"] = "0" * 64
     with pytest.raises(AcquisitionError, match="SHA-256 mismatch"):
-        download_source(source, tmp_path)
+        download_source(source, tmp_path, retries=1, timeout=2)
     assert not (tmp_path / source["filename"]).exists()
 
 
