@@ -10,7 +10,6 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from .config import project_root, resolve_path
 
 LOGGER = logging.getLogger(__name__)
 
@@ -44,6 +43,8 @@ def download_source(source: dict[str, Any], raw_dir: Path, *, retries: int, time
         raise AcquisitionError("filename must be a simple file name without path components")
     if retries < 1:
         raise AcquisitionError("retries must be >= 1")
+    if timeout < 1:
+        raise AcquisitionError("timeout must be >= 1 second")
     raw_dir.mkdir(parents=True, exist_ok=True)
     destination = raw_dir / filename
     expected = source.get("sha256")
