@@ -64,4 +64,4 @@ Abrir `notebooks/01_experimentation.ipynb`. Es una interfaz de orquestación; la
 python -m pytest -q
 ```
 
-Documentación: `docs/INITIAL_AUDIT.md`, `docs/SOFTWARE_ENGINEERING_STANDARD.md`, `docs/IMPLEMENTATION_STATUS.md`.
+Documentación: `docs/INITIAL_AUDIT.md`, `docs/SOFTWARE_ENGINEERING_STANDARD.md`, `docs/DATA_SOURCE_REGISTER.md`, `docs/IMPLEMENTATION_STATUS.md`.
