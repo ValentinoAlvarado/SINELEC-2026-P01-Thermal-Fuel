@@ -82,8 +82,11 @@ def download_source(source: dict[str, Any], raw_dir: Path, *, retries: int = 3, 
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 status = getattr(response, "status", None)
+                final_url = response.geturl()
                 if status != 200:
                     raise AcquisitionError(f"Unexpected HTTP status {status} for {source['id']}")
+                if not final_url.startswith("https://"):
+                    raise AcquisitionError(f"Refusing non-HTTPS redirect for {source['id']}: {final_url}")
                 payload = response.read()
             if not payload:
                 raise AcquisitionError(f"Empty response for source {source['id']}")
