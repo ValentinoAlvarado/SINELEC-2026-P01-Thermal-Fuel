@@ -190,7 +190,7 @@ def _load_predictor_class():
     except ImportError as exc:
         raise AutoGluonUnavailable(
             "AutoGluon Tabular is optional. Install with: "
-            "python -m pip install -e '.[autogluon,dev]'" "
+            "python -m pip install -e '.[autogluon,dev]'"
         ) from exc
     return TabularPredictor
 
