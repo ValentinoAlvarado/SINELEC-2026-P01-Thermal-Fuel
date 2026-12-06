@@ -147,3 +147,7 @@ python scripts/train_autogluon.py --config configs/autogluon.yaml
 - El smoke test con AutoGluon real está condicionado a que el extra `autogluon` esté instalado; el test de flujo con predictor controlado no sustituye esa ejecución real.
 
 Run #62: https://github.com/ValentinoAlvarado/SINELEC-2026-P01-Thermal-Fuel/actions/runs/47591141853
+
+### Ajuste del protocolo de separación
+
+La validación ahora exige disjunción total de `unit_id` entre train, validation y test, además de comprobar los grupos `unit_id + operating_mode`. Esto evita que una misma central/unidad aparezca en train bajo un modo y en test bajo otro. Es un criterio más estricto que separar solo combinaciones unidad-modo; puede dejar pocos grupos disponibles y bloquear el experimento si el corpus no contiene suficientes unidades independientes. Se añadió una prueba específica para este caso.
