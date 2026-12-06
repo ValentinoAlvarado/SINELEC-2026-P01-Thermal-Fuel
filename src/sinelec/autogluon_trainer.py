@@ -162,6 +162,13 @@ def validate_partition_frames(
         "fuel_unit": next(iter(set(train["fuel_unit"].astype(str)))),
         "fuel_basis": next(iter(set(train["fuel_basis"].astype(str)))),
         "fuel_type": next(iter(set(train["fuel_type"].astype(str)))),
+        "evidence_type": next(iter({
+            str(value).strip().lower()
+            for frame in all_frames for value in frame["evidence_type"].unique()
+        })),
+        "source_ids": sorted({
+            str(value) for frame in all_frames for value in frame["source_id"].unique()
+        }),
     }
 
 
