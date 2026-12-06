@@ -154,6 +154,8 @@ def _load_approved_partitions(config: dict[str, Any], root: Path) -> tuple[pd.Da
         raise AutoGluonTrainingError(f"Cannot read partition manifest: {exc}") from exc
     if split_manifest.get("protocol_status") != "approved":
         raise AutoGluonTrainingError("Partition manifest protocol_status must equal 'approved'")
+    if not split_manifest.get("strategy"):
+        raise AutoGluonTrainingError("Approved partition manifest must declare its split strategy")
     if not split_manifest.get("protocol_id") or not split_manifest.get("approved_by") or not split_manifest.get("approved_at"):
         raise AutoGluonTrainingError("Approved partition manifest must identify protocol_id, approved_by and approved_at")
 
@@ -257,6 +259,10 @@ def train_autogluon(config_path: str | Path) -> dict[str, Any]:
     config = _load_run_config(config_path)
     ag_cfg = config.get("autogluon", {})
     data_cfg = config.get("data", {})
+    if ag_cfg.get("problem_type") != "regression":
+        raise AutoGluonTrainingError("autogluon.problem_type must be explicitly set to regression")
+    if not ag_cfg.get("eval_metric"):
+        raise AutoGluonTrainingError("autogluon.eval_metric must be explicit")
     if not data_cfg.get("feature_columns"):
         raise AutoGluonTrainingError("data.feature_columns must explicitly whitelist predictors")
     if int(ag_cfg.get("num_bag_folds", 0)) != 0:
