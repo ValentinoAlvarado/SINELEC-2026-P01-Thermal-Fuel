@@ -116,15 +116,20 @@ def download_source(source: dict[str, Any], raw_dir: Path, *, retries: int = 3, 
     return {"source_id": source["id"], "status": "downloaded", "path": str(destination),
             "sha256": digest, "provenance": str(sidecar), "url": source["url"]}
 
-def acquire_registered_sources(sources_config: dict[str, Any]) -> list[dict[str, Any]]:
-    """Acquire declared sources; an empty registry is an explicit empty result."""
+def acquire_registered_sources(
+    sources_config: dict[str, Any],
+    raw_dir: Path,
+    *,
+    retries: int,
+    timeout: int,
+) -> list[dict[str, Any]]:
+    """Acquire declared sources using configured paths and retry parameters."""
     sources = sources_config.get("sources", [])
     if not isinstance(sources, list):
         raise AcquisitionError("sources must be a YAML list")
-    raw_dir = resolve_path("data/raw", project_root())
     results = []
     for source in sources:
         if not isinstance(source, dict):
             raise AcquisitionError("Each source entry must be a mapping")
-        results.append(download_source(source, raw_dir))
+        results.append(download_source(source, raw_dir, retries=retries, timeout=timeout))
     return results
