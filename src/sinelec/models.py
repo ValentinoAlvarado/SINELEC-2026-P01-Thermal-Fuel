@@ -23,7 +23,7 @@ def build_candidate_models(seed: int, settings: dict[str, int]) -> dict[str, Any
         raise ValueError("Model hyperparameters must be positive integers")
     return {
         "linear_regression": LinearRegression(),
-        "quadratic_polynomial": Pipeline([
+        "polynomial_regression": Pipeline([
             ("features", PolynomialFeatures(degree=settings["polynomial_degree"], include_bias=False)),
             ("regressor", LinearRegression()),
         ]),
