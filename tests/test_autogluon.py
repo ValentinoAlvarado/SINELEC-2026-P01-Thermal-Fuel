@@ -84,9 +84,9 @@ def _write_experiment(tmp_path: Path) -> Path:
     split_dir = tmp_path / "data" / "processed" / "splits"
     split_dir.mkdir(parents=True)
     frames = {
-        "train": _frame("TR", 0, 4),
-        "validation": _frame("VA", 10, 2),
-        "test": _frame("TE", 20, 3),
+        "train": _frame("TR", 0, 12),
+        "validation": _frame("VA", 20, 6),
+        "test": _frame("TE", 40, 6),
     }
     hashes = {}
     for name, frame in frames.items():
