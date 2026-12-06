@@ -89,7 +89,10 @@ def validate_partition_frames(
             "group_columns must include unit_id and operating_mode to prevent group leakage"
         )
     splits = {"train": train, "validation": validation, "test": test}
-    required = set(features) | {target, "fuel_unit", "fuel_basis", "fuel_type"} | set(group_columns)
+    required = set(features) | {
+        target, "fuel_unit", "fuel_basis", "fuel_type",
+        "source_id", "source_locator", "evidence_type",
+    } | set(group_columns)
     for name, frame in splits.items():
         missing = sorted(required - set(frame.columns))
         if missing:
@@ -105,6 +108,16 @@ def validate_partition_frames(
                 raise AutoGluonTrainingError(f"{name}.{feature} must be finite numeric data")
 
     all_frames = [train, validation, test]
+    evidence_types = {
+        str(value).strip().lower()
+        for frame in all_frames for value in frame["evidence_type"].unique()
+    }
+    if len(evidence_types) != 1 or not evidence_types.issubset(
+        {"measured", "documented_reference", "estimated"}
+    ):
+        raise AutoGluonTrainingError(
+            f"Partitions must use one declared evidence_type; found {sorted(evidence_types)}"
+        )
     for physical_column in ("fuel_unit", "fuel_basis", "fuel_type"):
         observed = set()
         for frame in all_frames:
