@@ -14,7 +14,7 @@ import sinelec.autogluon_trainer as trainer
 
 COLUMNS = [
     "unit_id", "operating_mode", "fuel_type", "power_mw", "fuel_flow",
-    "fuel_unit", "fuel_basis",
+    "fuel_unit", "fuel_basis", "source_id", "source_locator", "evidence_type",
 ]
 
 
@@ -25,7 +25,7 @@ def _frame(prefix: str, start: int, count: int = 2) -> pd.DataFrame:
         rows.append([
             f"{prefix}-UNIT-{index}", "simple_cycle", "natural_gas",
             10.0 + index * 5, 30.0 + index * 8,
-            "m3/h", "standard_conditions",
+            "m3/h", "standard_conditions", f"SOURCE-{index}", f"Table 1 row {index}", "documented_reference",
         ])
     return pd.DataFrame(rows, columns=COLUMNS)
 
