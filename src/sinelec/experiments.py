@@ -14,6 +14,7 @@ import sklearn
 from . import __version__
 from .config import project_root, resolve_path
 from .data import DataValidationError, validate_dataset
+from .runtime import detect_device
 
 def _git_commit(root: Path) -> str | None:
     """Return current Git commit, or None when Git metadata is unavailable."""
@@ -59,6 +60,7 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
             warnings.append(str(exc))
     else:
         warnings.append(f"Dataset not found: {dataset_path}")
+    device_info = detect_device(config.get("execution", {}).get("device", "auto"))
     manifest = {
         "experiment_id": run_id, "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "status": status, "commit": _git_commit(root),
@@ -69,7 +71,7 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
         "data": {"path": str(dataset_path), "sha256": _file_hash(dataset_path) if dataset_path.is_file() else None,
                  "audit": dataset_info},
         "models": [], "seeds": {"project_seed": config.get("project", {}).get("seed")},
-        "hardware": {"processor": platform.processor(), "machine": platform.machine()},
+        "hardware": {"processor": platform.processor(), "machine": platform.machine(), "compute": device_info},
         "metrics": metrics, "warnings": warnings,
         "limitations": ["No source datasets are registered in configs/sources.yaml.",
                         "No empirical training or performance comparison is performed by this bootstrap pipeline.",
