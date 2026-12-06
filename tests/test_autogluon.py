@@ -189,6 +189,8 @@ def test_autogluon_training_prediction_metrics_and_persistence(tmp_path, monkeyp
     assert manifest["target"] == "fuel_flow"
     assert manifest["features"] == ["power_mw"]
     assert manifest["partition"]["protocol_id"] == "SINELEC-GROUP-HOLDOUT-TEST"
+    assert manifest["metrics"]["autogluon"]["mape_percent"] is None
+    assert manifest["software"]["autogluon"] in {"unknown"} or isinstance(manifest["software"]["autogluon"], str)
     metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
     assert set(metrics["autogluon"]) >= {"mae", "rmse", "r2"}
     assert metrics["autogluon"]["mape_percent"] is None
