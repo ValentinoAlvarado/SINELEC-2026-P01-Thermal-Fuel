@@ -52,8 +52,8 @@ def test_download_writes_digest_and_provenance_and_reuses(monkeypatch, tmp_path)
 
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
     source = source_metadata(payload)
-    first = download_source(source, tmp_path)
-    second = download_source(source, tmp_path)
+    first = download_source(source, tmp_path, retries=1, timeout=2)
+    second = download_source(source, tmp_path, retries=1, timeout=2)
 
     assert first["status"] == "downloaded"
     assert second["status"] == "reused"
@@ -67,7 +67,7 @@ def test_existing_raw_file_without_provenance_is_never_overwritten(tmp_path):
     target = tmp_path / "source-v1.csv"
     target.write_bytes(original)
     with pytest.raises(AcquisitionError, match="without verifiable provenance"):
-        download_source(source_metadata(b"new bytes"), tmp_path)
+        download_source(source_metadata(b"new bytes"), tmp_path, retries=1, timeout=2)
     assert target.read_bytes() == original
 
 
