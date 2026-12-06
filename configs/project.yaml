@@ -16,9 +16,12 @@ data:
   dataset: data/processed/fuel_curves.csv
   required_columns:
     - unit_id
+    - operating_mode
+    - fuel_type
     - power_mw
     - fuel_flow
     - fuel_unit
+    - fuel_basis
     - source_id
     - source_locator
     - evidence_type
