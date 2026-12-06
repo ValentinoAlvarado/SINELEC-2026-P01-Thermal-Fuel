@@ -1,0 +1,56 @@
+"""Unit tests for configuration, data validation, metrics and model candidates."""
+from __future__ import annotations
+import pandas as pd
+import pytest
+from sinelec.acquisition import AcquisitionError, download_source
+from sinelec.config import load_yaml
+from sinelec.data import DataValidationError, validate_dataset
+from sinelec.metrics import regression_metrics
+from sinelec.models import build_candidate_models
+
+REQUIRED = ["unit_id", "power_mw", "fuel_flow", "fuel_unit", "source_id", "source_locator", "evidence_type"]
+
+def test_project_configuration_loads() -> None:
+    config = load_yaml("configs/project.yaml")
+    assert config["project"]["name"] == "SINELEC-2026-P01"
+    assert config["data"]["required_columns"] == REQUIRED
+
+def test_dataset_schema_accepts_documented_observations(tmp_path) -> None:
+    path = tmp_path / "curves.csv"
+    pd.DataFrame([
+        ["UNIT-A", 10.0, 100.0, "m3/h", "DOC-1", "p. 10, Table 2", "documented_reference"],
+        ["UNIT-A", 20.0, 180.0, "m3/h", "DOC-1", "p. 10, Table 2", "documented_reference"],
+    ], columns=REQUIRED).to_csv(path, index=False)
+    result = validate_dataset(path, REQUIRED)
+    assert result["rows"] == 2
+    assert result["units"] == ["UNIT-A"]
+
+def test_dataset_rejects_mixed_fuel_units(tmp_path) -> None:
+    path = tmp_path / "mixed.csv"
+    pd.DataFrame([["A", 10, 20, "m3/h", "S", "p1", "measured"],
+                  ["A", 20, 30, "kg/h", "S", "p2", "measured"]], columns=REQUIRED).to_csv(path, index=False)
+    with pytest.raises(DataValidationError, match="mixes fuel_flow units"):
+        validate_dataset(path, REQUIRED)
+
+def test_dataset_rejects_unknown_evidence_type(tmp_path) -> None:
+    path = tmp_path / "bad.csv"
+    pd.DataFrame([["A", 1, 2, "m3/h", "S", "p1", "synthetic"]], columns=REQUIRED).to_csv(path, index=False)
+    with pytest.raises(DataValidationError, match="Unknown evidence_type"):
+        validate_dataset(path, REQUIRED)
+
+def test_metrics_and_zero_target_mape() -> None:
+    result = regression_metrics([10, 20], [11, 18])
+    assert result["mae"] == pytest.approx(1.5)
+    assert result["rmse"] == pytest.approx(2.5 ** 0.5)
+    assert result["mape_percent"] == pytest.approx(10.0)
+    assert regression_metrics([0, 2], [1, 2])["mape_percent"] is None
+
+def test_acquisition_requires_complete_source_metadata(tmp_path) -> None:
+    with pytest.raises(AcquisitionError, match="Source metadata missing"):
+        download_source({"id": "NO-URL"}, tmp_path)
+
+def test_candidate_models_are_unfitted_and_deterministic() -> None:
+    first = build_candidate_models(seed=17)
+    second = build_candidate_models(seed=17)
+    assert set(first) == {"linear_regression", "quadratic_polynomial", "random_forest", "extra_trees"}
+    assert first["random_forest"].random_state == second["random_forest"].random_state == 17
