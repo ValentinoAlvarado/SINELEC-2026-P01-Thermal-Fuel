@@ -49,6 +49,15 @@ python scripts/run_pipeline.py audit --config configs/project.yaml
 python scripts/run_pipeline.py run --config configs/project.yaml
 ```
 
+## Validación verificable de esta fase
+
+- El árbol Git se inspeccionó después de los commits y contiene la estructura declarada.
+- El archivo `notebooks/01_experimentation.ipynb` se recuperó desde GitHub y se pudo parsear como JSON Notebook v4; contiene 27 celdas, 13 de código y las 13 secciones previstas. Esto no equivale a ejecutar el notebook.
+- GitHub Actions generó el run #15 para el commit `31933fa534dc14b5cff410646bd859fe24efc4b0`, pero terminó en `failure` con el job sin pasos reportados y sin logs recuperables. No hay evidencia de que pytest llegara a ejecutarse; por tanto, no se reporta un resultado de pruebas aprobado ni un fallo de tests.
+- No se ejecutó `python -m pytest -q` en el entorno local del usuario. La validación local en Python 3.13.2 sigue pendiente.
+
+Run de GitHub Actions: https://github.com/ValentinoAlvarado/SINELEC-2026-P01-Thermal-Fuel/actions/runs/47589109455
+
 ## Criterio para fase 2
 
 Incorporar curvas originales con procedencia comprobable; definir catálogo de unidades y modos; revisar conversiones y condiciones de referencia; aprobar particiones y baselines; entonces implementar entrenamiento, validación y comparación.
