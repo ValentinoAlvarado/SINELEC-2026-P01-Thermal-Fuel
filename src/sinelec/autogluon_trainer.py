@@ -279,6 +279,13 @@ def train_autogluon(config_path: str | Path) -> dict[str, Any]:
         raise AutoGluonTrainingError("autogluon.eval_metric must be explicit")
     if not data_cfg.get("feature_columns"):
         raise AutoGluonTrainingError("data.feature_columns must explicitly whitelist predictors")
+    preset = str(ag_cfg.get("presets", "medium_quality"))
+    if preset not in {"medium_quality", "good_quality"}:
+        raise AutoGluonTrainingError("Allowed presets are medium_quality and good_quality")
+    if int(ag_cfg.get("time_limit_seconds", 600)) < 1:
+        raise AutoGluonTrainingError("time_limit_seconds must be a positive integer")
+    if int(ag_cfg.get("load_range_bins", 4)) < 1:
+        raise AutoGluonTrainingError("load_range_bins must be a positive integer")
     if int(ag_cfg.get("num_bag_folds", 0)) != 0:
         raise AutoGluonTrainingError(
             "num_bag_folds must be 0: AutoGluon row-wise bagging is disabled until group-aware folds are implemented"
@@ -288,6 +295,10 @@ def train_autogluon(config_path: str | Path) -> dict[str, Any]:
             "num_stack_levels must be 0 while bagging/group-aware cross-validation is disabled"
         )
     train, validation, test, split_manifest, partition_info = _load_approved_partitions(config, root)
+    for frame in (train, validation, test):
+        frame[TARGET] = pd.to_numeric(frame[TARGET], errors="raise")
+        for feature in partition_info["feature_columns"]:
+            frame[feature] = pd.to_numeric(frame[feature], errors="raise")
     predictor_class = _load_predictor_class()
 
     seed = int(config.get("project", {}).get("seed", 42))
