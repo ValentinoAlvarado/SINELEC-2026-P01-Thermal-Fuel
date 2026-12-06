@@ -151,3 +151,12 @@ Run #62: https://github.com/ValentinoAlvarado/SINELEC-2026-P01-Thermal-Fuel/acti
 ### Ajuste del protocolo de separación
 
 La validación ahora exige disjunción total de `unit_id` entre train, validation y test, además de comprobar los grupos `unit_id + operating_mode`. Esto evita que una misma central/unidad aparezca en train bajo un modo y en test bajo otro. Es un criterio más estricto que separar solo combinaciones unidad-modo; puede dejar pocos grupos disponibles y bloquear el experimento si el corpus no contiene suficientes unidades independientes. Se añadió una prueba específica para este caso.
+
+### Últimos ajustes del módulo
+
+- El esquema de cada partición exige también `source_id`, `source_locator` y `evidence_type`; los tres conjuntos deben declarar el mismo tipo de evidencia.
+- Se exige que `unit_id` sea completamente disjunto entre train, validation y test, incluso si una unidad aparece bajo modos operativos distintos.
+- AutoGluon y los baselines reportan MAE, RMSE y R². MAPE se desactiva deliberadamente en esta comparación hasta definir un umbral físico de estabilidad del denominador para `fuel_flow`.
+- El manifiesto conserva fuente(s), tipo de evidencia, hashes de particiones, configuración, versiones, commit, hardware, métricas y limitaciones.
+- Se restringieron los presets iniciales a `medium_quality` y `good_quality`, con límite de tiempo positivo y ejecución CPU explícita.
+- Commit de código más reciente al cierre de este informe: `570d7a4f552f72f9a999b7416dfb4465971070f1`; la actualización documental final se publica en un commit posterior.
