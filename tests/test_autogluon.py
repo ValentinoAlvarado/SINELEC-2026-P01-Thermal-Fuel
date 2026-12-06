@@ -138,6 +138,7 @@ def test_autogluon_config_loads_and_missing_partitions_block(tmp_path, monkeypat
         yaml.safe_dump({
             "partitions": {"manifest": "data/processed/splits/partition_manifest.json"},
             "data": {"feature_columns": ["power_mw"]},
+            "autogluon": {"problem_type": "regression", "eval_metric": "root_mean_squared_error"},
         }), encoding="utf-8"
     )
     result = trainer.run_autogluon_from_config(config_path)
