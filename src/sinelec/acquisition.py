@@ -25,7 +25,7 @@ def sha256_file(path: Path) -> str:
             digest.update(chunk)
     return digest.hexdigest()
 
-def download_source(source: dict[str, Any], raw_dir: Path, *, retries: int = 3, timeout: int = 30) -> dict[str, Any]:
+def download_source(source: dict[str, Any], raw_dir: Path, *, retries: int, timeout: int) -> dict[str, Any]:
     """Download a registered HTTPS URL, verify integrity, and write provenance.
 
     Existing files are reused only when their provenance sidecar and digest
