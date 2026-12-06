@@ -19,7 +19,8 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     """Run an audit, source acquisition, or traceable experiment."""
     args = _parser().parse_args(argv)
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    configured_level = config_level = "INFO"
+    logging.basicConfig(level=getattr(logging, configured_level), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     config = load_yaml(args.config)
     if args.command == "acquire":
         acquisition = config.get("acquisition", {})
