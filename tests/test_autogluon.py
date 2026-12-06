@@ -191,6 +191,7 @@ def test_autogluon_training_prediction_metrics_and_persistence(tmp_path, monkeyp
     assert manifest["partition"]["protocol_id"] == "SINELEC-GROUP-HOLDOUT-TEST"
     metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
     assert set(metrics["autogluon"]) >= {"mae", "rmse", "r2"}
+    assert metrics["autogluon"]["mape_percent"] is None
     assert "linear_regression" in metrics["baselines"]
     assert metrics["baselines"]["pchip"]["status"] == "not_applicable"
     assert "autogluon" in metrics["error_by_load_range"]
@@ -217,3 +218,14 @@ def test_real_autogluon_small_training_smoke(tmp_path, monkeypatch):
     result = trainer.train_autogluon(config_path)
     assert result["status"] == "completed"
     assert (Path(result["run_dir"]) / "predictions.csv").is_file()
+
+
+
+def test_partition_loader_rejects_modified_file_hash(tmp_path, monkeypatch):
+    config_path = _write_experiment(tmp_path)
+    monkeypatch.setattr(trainer, "project_root", lambda: tmp_path)
+    train_path = tmp_path / "data" / "processed" / "splits" / "train.csv"
+    train_path.write_text(train_path.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    with pytest.raises(trainer.AutoGluonTrainingError, match="SHA-256"):
+        trainer._load_approved_partitions(config, tmp_path)
