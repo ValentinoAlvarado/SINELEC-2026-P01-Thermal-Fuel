@@ -12,6 +12,8 @@ El árbol inicial de Git contenía únicamente los dos documentos de auditoría 
 - `pyproject.toml`, `.gitignore`, `README.md`.
 - `configs/project.yaml`, `configs/sources.yaml`.
 - `src/sinelec/`: configuración, adquisición HTTPS, validación de datos, métricas, candidatos de modelos, orquestación y CLI.
+- `docs/DATA_SOURCE_REGISTER.md`: registro de fuentes verificadas y bloqueos de adquisición.
+- `tests/test_acquisition.py`: pruebas de descarga simulada, hash, preservación de raw y manifiesto bloqueado.
 - `scripts/run_pipeline.py`.
 - `tests/test_core.py`.
 - `notebooks/01_experimentation.ipynb`.
@@ -21,12 +23,13 @@ El árbol inicial de Git contenía únicamente los dos documentos de auditoría 
 ## Funcionalidad implementada
 
 1. Carga y validación de YAML.
-2. Descarga HTTPS de fuentes explícitas, reintentos, estado HTTP, SHA-256 opcional, escritura atómica y sidecar de procedencia.
-3. Validación CSV: esquema, valores finitos, tipos de evidencia, duplicados y consistencia de unidades de flujo por unidad.
-4. Métricas MAE, RMSE, R² y MAPE; MAPE queda indefinido cuando el objetivo contiene ceros.
-5. Fábrica de baselines lineal, polinómico cuadrático, Random Forest y Extra Trees. Los estimadores se construyen, pero no se entrenan.
-6. Manifiesto JSON por ejecución con commit, configuración, versiones, hash del dataset, entorno, estado, advertencias y limitaciones.
-7. Bloqueo explícito ante ausencia de datos; no se producen métricas empíricas ni resultados ficticios.
+2. Descarga HTTPS de fuentes explícitas, reintentos, validación de redirección HTTPS, SHA-256, escritura atómica, sidecar de procedencia y reutilización incremental verificada. Los archivos raw existentes no se sobrescriben.
+3. Autenticación Bearer opcional mediante el nombre de una variable de entorno, nunca mediante el valor del secreto en configuración.
+4. Validación CSV: esquema, valores finitos, tipos de evidencia, duplicados y consistencia de unidades de flujo por unidad, modo, combustible y base.
+5. Métricas MAE, RMSE, R² y MAPE; MAPE queda indefinido cuando el objetivo contiene ceros.
+6. Fábrica de baselines lineal, polinómico cuadrático, Random Forest y Extra Trees. Los estimadores se construyen, pero no se entrenan.
+7. Manifiesto JSON por ejecución con commit, configuración, versiones, hash del dataset, entorno, estado, advertencias y limitaciones.
+8. Bloqueo explícito ante ausencia de datos; no se producen métricas empíricas ni resultados ficticios.
 
 ## Límites deliberados
 
