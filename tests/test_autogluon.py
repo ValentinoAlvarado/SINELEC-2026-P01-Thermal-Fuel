@@ -232,3 +232,16 @@ def test_partition_loader_rejects_modified_file_hash(tmp_path, monkeypatch):
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     with pytest.raises(trainer.AutoGluonTrainingError, match="SHA-256"):
         trainer._load_approved_partitions(config, tmp_path)
+
+
+def test_partition_validation_rejects_same_unit_in_different_modes_across_splits():
+    train = _frame("TR", 0, 2)
+    validation = _frame("VA", 10, 2)
+    test = _frame("TE", 20, 2)
+    validation.loc[0, "unit_id"] = train.loc[0, "unit_id"]
+    validation.loc[0, "operating_mode"] = "combined_cycle"
+    with pytest.raises(trainer.AutoGluonTrainingError, match="Unit leakage"):
+        trainer.validate_partition_frames(
+            train, validation, test,
+            {"feature_columns": ["power_mw"], "group_columns": ["unit_id", "operating_mode"]},
+        )
