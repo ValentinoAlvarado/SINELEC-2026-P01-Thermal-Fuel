@@ -12,6 +12,7 @@ dependencies = ["numpy>=2.1", "pandas>=2.2", "PyYAML>=6.0", "scikit-learn>=1.6"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.3", "nbformat>=5.10", "jupyterlab>=4.3", "matplotlib>=3.9"]
+autogluon = ["autogluon.tabular[lightgbm,catboost]>=1.6,<1.7"]
 
 [project.scripts]
 sinelec = "sinelec.cli:main"
