@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from importlib.metadata import PackageNotFoundError, version
 import logging
 import platform
 import sys
@@ -222,7 +223,7 @@ def _load_configured_baselines(
         estimator.fit(x_train, y_train)
         predictions = np.asarray(estimator.predict(x_test), dtype=float)
         predictions_by_model[name] = predictions
-        results[name] = regression_metrics(y_test, predictions)
+        results[name] = regression_metrics(y_test, predictions, calculate_mape=False)
     results["pchip"] = {
         "status": "not_applicable",
         "reason": "Grouped holdout keeps each unit/mode curve entirely in one partition; "
@@ -309,7 +310,7 @@ def train_autogluon(config_path: str | Path) -> dict[str, Any]:
     if predictions.shape != (len(test_data),) or not np.isfinite(predictions).all():
         raise AutoGluonTrainingError("AutoGluon returned invalid predictions")
     y_test = test_data[target].to_numpy(dtype=float)
-    ag_metrics = regression_metrics(y_test, predictions)
+    ag_metrics = regression_metrics(y_test, predictions, calculate_mape=False)
     leaderboard = predictor.leaderboard(silent=True)
     leaderboard.to_csv(run_dir / "leaderboard.csv", index=False)
     prediction_frame = test[["unit_id", "operating_mode", "power_mw", target]].copy()
@@ -345,9 +346,8 @@ def train_autogluon(config_path: str | Path) -> dict[str, Any]:
         feature_importance = {"status": "unavailable", "reason": str(exc)}
 
     try:
-        import autogluon
-        ag_version = getattr(autogluon, "__version__", "unknown")
-    except ImportError:
+        ag_version = version("autogluon.tabular")
+    except PackageNotFoundError:
         ag_version = "unknown"
     manifest = {
         "experiment_id": run_id,
@@ -376,6 +376,7 @@ def train_autogluon(config_path: str | Path) -> dict[str, Any]:
         "metrics": metrics_payload,
         "warnings": [
             "AutoGluon leaderboard reports internal validation scores, not scientific test scores.",
+            "MAPE is intentionally omitted until a fuel-flow denominator stability threshold is scientifically specified.",
             "PCHIP is not applicable to the unseen unit/mode group holdout protocol.",
         ],
         "limitations": [
