@@ -1,0 +1,30 @@
+project:
+  name: SINELEC-2026-P01
+  version: 0.1.0
+  seed: 42
+execution:
+  device: auto
+  deterministic: true
+  log_level: INFO
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  external: data/external
+  outputs: outputs
+data:
+  dataset: data/processed/fuel_curves.csv
+  required_columns:
+    - unit_id
+    - power_mw
+    - fuel_flow
+    - fuel_unit
+    - source_id
+    - source_locator
+    - evidence_type
+experiment:
+  run_name: initial-baselines
+  test_size: 0.25
+  minimum_rows_per_unit: 5
+  save_models: false
+  export_figures: true
