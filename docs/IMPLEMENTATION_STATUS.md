@@ -137,3 +137,13 @@ python scripts/train_autogluon.py --config configs/autogluon.yaml
 5. PCHIP requiere una evaluación específica de interpolación dentro de curvas, que no es equivalente a la generalización por grupos no vistos.
 
 **Conclusión:** integración de código y controles publicada; integración del motor en el entorno y validación científica pendientes. No se reportan métricas ni superioridad de modelos.
+
+### Actualización de verificación remota
+
+- Diff revisado mediante comparación Git entre `40fc1678359284a62b04970cc6395704362ab4a0` y `be8c9955a32c5670e17acc7fc2844f3731aa947a`: 9 archivos afectados, 23 commits incrementales, sin eliminaciones.
+- Último commit de esta integración: `be8c9955a32c5670e17acc7fc2844f3731aa947a`.
+- GitHub Actions run #62: `failure`; el job aparece sin pasos y sin logs accesibles. No se puede atribuir el fallo a pytest ni afirmar que las pruebas se hayan ejecutado.
+- La instalación, `pip check`, suite pytest y entrenamiento real siguen pendientes en el entorno Windows/Python 3.13.2.
+- El smoke test con AutoGluon real está condicionado a que el extra `autogluon` esté instalado; el test de flujo con predictor controlado no sustituye esa ejecución real.
+
+Run #62: https://github.com/ValentinoAlvarado/SINELEC-2026-P01-Thermal-Fuel/actions/runs/47591141853
