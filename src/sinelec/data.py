@@ -45,7 +45,12 @@ def validate_dataset(path: str | Path, required_columns: list[str]) -> dict[str,
     return {"path": str(dataset_path), "rows": int(len(frame)),
             "units": sorted(frame["unit_id"].astype(str).unique().tolist()),
             "fuel_units": sorted(frame["fuel_unit"].astype(str).unique().tolist()),
-            "evidence_types": sorted(observed_evidence), "columns": list(frame.columns)}
+            "evidence_types": sorted(observed_evidence),
+            "source_ids": sorted(frame["source_id"].astype(str).unique().tolist()),
+            "operating_modes": sorted(frame["operating_mode"].astype(str).unique().tolist()),
+            "fuel_types": sorted(frame["fuel_type"].astype(str).unique().tolist()),
+            "fuel_bases": sorted(frame["fuel_basis"].astype(str).unique().tolist()),
+            "columns": list(frame.columns)}
 
 def load_validated_dataset(path: str | Path, required_columns: list[str]) -> pd.DataFrame:
     """Return a validated dataframe for downstream processing."""
