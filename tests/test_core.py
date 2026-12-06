@@ -54,3 +54,15 @@ def test_candidate_models_are_unfitted_and_deterministic() -> None:
     second = build_candidate_models(seed=17)
     assert set(first) == {"linear_regression", "quadratic_polynomial", "random_forest", "extra_trees"}
     assert first["random_forest"].random_state == second["random_forest"].random_state == 17
+
+
+def test_device_detection_has_cpu_fallback() -> None:
+    from sinelec.runtime import detect_device
+
+    result = detect_device("auto")
+    assert result["requested"] == "auto"
+    assert result["selected"] in {"cpu", "cuda"}
+    assert isinstance(result["cuda_available"], bool)
+    assert detect_device("cpu")["selected"] == "cpu"
+    with pytest.raises(ValueError, match="device must be"):
+        detect_device("tpu")
