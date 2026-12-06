@@ -209,22 +209,24 @@ def _load_run_config(path: str | Path) -> dict[str, Any]:
 
 def _load_configured_baselines(
     train: pd.DataFrame, test: pd.DataFrame, features: list[str], settings: dict[str, Any], seed: int
-) -> dict[str, Any]:
+) -> tuple[dict[str, Any], dict[str, np.ndarray]]:
     """Fit existing SINELEC baselines on train only and score the same untouched test set."""
     x_train, x_test = train[features], test[features]
     y_train, y_test = train[TARGET], test[TARGET]
     models = build_candidate_models(seed, settings)
     results: dict[str, Any] = {}
+    predictions_by_model: dict[str, np.ndarray] = {}
     for name, estimator in models.items():
         estimator.fit(x_train, y_train)
         predictions = np.asarray(estimator.predict(x_test), dtype=float)
+        predictions_by_model[name] = predictions
         results[name] = regression_metrics(y_test, predictions)
     results["pchip"] = {
         "status": "not_applicable",
         "reason": "Grouped holdout keeps each unit/mode curve entirely in one partition; "
                   "within-curve PCHIP interpolation cannot be evaluated on unseen groups without leakage."
     }
-    return results
+    return results, predictions_by_model
 
 
 def _load_range_errors(test: pd.DataFrame, predictions: np.ndarray, bins: int) -> list[dict[str, Any]]:
@@ -309,15 +311,22 @@ def train_autogluon(config_path: str | Path) -> dict[str, Any]:
     prediction_frame["prediction_fuel_flow"] = predictions
     prediction_frame["residual"] = y_test - predictions
     prediction_frame.to_csv(run_dir / "predictions.csv", index=False)
+    baseline_metrics, baseline_predictions = _load_configured_baselines(
+        train, test, features, config.get("baselines", {}), seed
+    )
+    error_by_load_range = {
+        "autogluon": _load_range_errors(test, predictions, int(ag_cfg.get("load_range_bins", 4)))
+    }
+    for baseline_name, baseline_prediction in baseline_predictions.items():
+        error_by_load_range[baseline_name] = _load_range_errors(
+            test, baseline_prediction, int(ag_cfg.get("load_range_bins", 4))
+        )
     (run_dir / "metrics.json").write_text(
         json.dumps({
             "autogluon": ag_metrics,
-            "baselines": _load_configured_baselines(
-                train, test, features, config.get("baselines", {}), seed
-            ),
-            "error_by_load_range": _load_range_errors(
-                test, predictions, int(ag_cfg.get("load_range_bins", 4))
-            ),
+            "baselines": baseline_metrics,
+            "error_by_load_range": error_by_load_range,
+            "leaderboard_scope": "AutoGluon internal validation only; independent test was not used for model selection.",
         }, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     feature_importance: dict[str, Any] | None = None
