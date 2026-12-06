@@ -22,7 +22,7 @@ def validate_dataset(path: str | Path, required_columns: list[str]) -> dict[str,
         raise DataValidationError(f"Missing required columns: {', '.join(missing)}")
     if frame.empty:
         raise DataValidationError("Dataset contains no observations")
-    for column in ("unit_id", "fuel_unit", "source_id", "source_locator", "evidence_type"):
+    for column in ("unit_id", "operating_mode", "fuel_type", "fuel_unit", "fuel_basis", "source_id", "source_locator", "evidence_type"):
         if frame[column].isna().any():
             raise DataValidationError(f"Null values are not allowed in {column}")
     for column in ("power_mw", "fuel_flow"):
@@ -36,11 +36,12 @@ def validate_dataset(path: str | Path, required_columns: list[str]) -> dict[str,
     unknown = observed_evidence - allowed_evidence
     if unknown:
         raise DataValidationError(f"Unknown evidence_type values: {sorted(unknown)}")
-    if frame.duplicated(["unit_id", "power_mw", "fuel_flow", "fuel_unit"]).any():
+    if frame.duplicated(["unit_id", "operating_mode", "fuel_type", "fuel_basis", "power_mw", "fuel_flow", "fuel_unit"]).any():
         raise DataValidationError("Duplicate unit/power/fuel-flow observations detected")
-    units = frame.groupby("unit_id")["fuel_unit"].nunique()
+    physical_groups = ["unit_id", "operating_mode", "fuel_type", "fuel_basis"]
+    units = frame.groupby(physical_groups, dropna=False)["fuel_unit"].nunique()
     if (units > 1).any():
-        raise DataValidationError("A unit mixes fuel_flow units; split or convert with traceable evidence")
+        raise DataValidationError("A unit/mode/fuel/basis group mixes fuel_flow units; split or convert with traceable evidence")
     return {"path": str(dataset_path), "rows": int(len(frame)),
             "units": sorted(frame["unit_id"].astype(str).unique().tolist()),
             "fuel_units": sorted(frame["fuel_unit"].astype(str).unique().tolist()),
