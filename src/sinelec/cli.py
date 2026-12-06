@@ -22,7 +22,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     config = load_yaml(args.config)
     if args.command == "acquire":
-        results = acquire_registered_sources(load_yaml(args.sources))
+        acquisition = config.get("acquisition", {})
+        results = acquire_registered_sources(
+            load_yaml(args.sources),
+            resolve_path(config["paths"]["raw"]),
+            retries=int(acquisition["retries"]),
+            timeout=int(acquisition["timeout_seconds"]),
+        )
         print(json.dumps({"sources_registered": len(results), "results": results}, indent=2))
         return 0
     if args.command == "audit":
