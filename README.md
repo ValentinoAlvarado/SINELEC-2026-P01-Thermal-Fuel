@@ -35,7 +35,7 @@ python scripts/run_pipeline.py audit --config configs/project.yaml
 python scripts/run_pipeline.py run --config configs/project.yaml
 ```
 
-La adquisición procesa solo las fuentes registradas en `configs/sources.yaml`. Cada entrada requiere `id`, `url`, `filename`, `license`, `version`, `units` y `source_date`; SHA-256 es opcional pero recomendado. Se aceptan solo URLs HTTPS. Las fuentes autenticadas deben usar variables de entorno y un mecanismo documentado; nunca guardar credenciales en YAML o Git.
+La adquisición procesa solo las fuentes registradas en `configs/sources.yaml`. Cada entrada requiere `id`, `url`, `filename`, `license`, `version`, `units` y `source_date`; SHA-256 es opcional pero recomendado. Se aceptan solo URLs HTTPS. Para autenticación Bearer, una entrada puede declarar `bearer_token_env: NOMBRE_VARIABLE`; el descargador lee el token desde esa variable de entorno. Nunca guardar el valor secreto en YAML o Git.
 
 ## Esquema CSV experimental
 
