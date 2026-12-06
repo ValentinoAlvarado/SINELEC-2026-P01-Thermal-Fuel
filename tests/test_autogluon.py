@@ -196,12 +196,24 @@ def test_autogluon_training_prediction_metrics_and_persistence(tmp_path, monkeyp
     assert "autogluon" in metrics["error_by_load_range"]
 
 
-def test_autogluon_refuses_row_wise_bagging(tmp_path):
-    train = _frame("TR", 0, 2)
-    validation = _frame("VA", 10, 2)
-    test = _frame("TE", 20, 2)
+def test_autogluon_refuses_row_wise_bagging(tmp_path, monkeypatch):
+    config_path = _write_experiment(tmp_path)
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config["autogluon"]["num_bag_folds"] = 5
+    config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    monkeypatch.setattr(trainer, "project_root", lambda: tmp_path)
     with pytest.raises(trainer.AutoGluonTrainingError, match="num_bag_folds must be 0"):
-        trainer.validate_partition_frames(
-            train, validation, test,
-            {"feature_columns": ["power_mw"], "group_columns": ["unit_id", "operating_mode"]},
-        )
+        trainer.train_autogluon(config_path)
+
+
+def test_real_autogluon_small_training_smoke(tmp_path, monkeypatch):
+    pytest.importorskip("autogluon.tabular")
+    config_path = _write_experiment(tmp_path)
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config["autogluon"]["time_limit_seconds"] = 45
+    config["autogluon"]["presets"] = "medium_quality"
+    config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    monkeypatch.setattr(trainer, "project_root", lambda: tmp_path)
+    result = trainer.train_autogluon(config_path)
+    assert result["status"] == "completed"
+    assert (Path(result["run_dir"]) / "predictions.csv").is_file()
