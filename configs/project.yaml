@@ -6,6 +6,13 @@ execution:
   device: auto
   deterministic: true
   log_level: INFO
+acquisition:
+  retries: 3
+  timeout_seconds: 30
+models:
+  polynomial_degree: 2
+  n_estimators: 300
+  min_samples_leaf: 2
 paths:
   raw: data/raw
   interim: data/interim
