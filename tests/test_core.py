@@ -47,7 +47,7 @@ def test_metrics_and_zero_target_mape() -> None:
 
 def test_acquisition_requires_complete_source_metadata(tmp_path) -> None:
     with pytest.raises(AcquisitionError, match="Source metadata missing"):
-        download_source({"id": "NO-URL"}, tmp_path)
+        download_source({"id": "NO-URL"}, tmp_path, retries=1, timeout=1)
 
 def test_candidate_models_are_unfitted_and_deterministic() -> None:
     settings = {"polynomial_degree": 2, "n_estimators": 25, "min_samples_leaf": 1}
