@@ -327,13 +327,14 @@ def train_autogluon(config_path: str | Path) -> dict[str, Any]:
         error_by_load_range[baseline_name] = _load_range_errors(
             test, baseline_prediction, int(ag_cfg.get("load_range_bins", 4))
         )
+    metrics_payload = {
+        "autogluon": ag_metrics,
+        "baselines": baseline_metrics,
+        "error_by_load_range": error_by_load_range,
+        "leaderboard_scope": "AutoGluon internal validation only; independent test was not used for model selection.",
+    }
     (run_dir / "metrics.json").write_text(
-        json.dumps({
-            "autogluon": ag_metrics,
-            "baselines": baseline_metrics,
-            "error_by_load_range": error_by_load_range,
-            "leaderboard_scope": "AutoGluon internal validation only; independent test was not used for model selection.",
-        }, indent=2, ensure_ascii=False), encoding="utf-8"
+        json.dumps(metrics_payload, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     feature_importance: dict[str, Any] | None = None
     try:
@@ -372,6 +373,16 @@ def train_autogluon(config_path: str | Path) -> dict[str, Any]:
         "features": features,
         "excluded_predictors": sorted(FORBIDDEN_PREDICTORS | set(data_cfg.get("post_prediction_columns", []))),
         "seed": seed,
+        "hardware": {"processor": platform.processor(), "machine": platform.machine(), "device": "cpu"},
+        "metrics": metrics_payload,
+        "warnings": [
+            "AutoGluon leaderboard reports internal validation scores, not scientific test scores.",
+            "PCHIP is not applicable to the unseen unit/mode group holdout protocol.",
+        ],
+        "limitations": [
+            "AutoGluon bagging and stacking are disabled because row-wise folds are not group-aware.",
+            "No scientific claims are made beyond the approved held-out test partition.",
+        ],
         "autogluon": {
             "problem_type": "regression",
             "eval_metric": ag_cfg.get("eval_metric", "root_mean_squared_error"),
