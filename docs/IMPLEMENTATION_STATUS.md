@@ -1,0 +1,51 @@
+# Informe de implementación — fase 1
+
+**Fecha:** 2026-12-05  
+**Alcance:** bootstrap del paquete, configuración, adquisición genérica, auditoría de esquema, candidatos de modelos, manifiesto y pruebas unitarias.
+
+## Estado de partida
+
+El árbol inicial de Git contenía únicamente los dos documentos de auditoría y estándar. No existían código, datos, scripts ni notebooks.
+
+## Archivos incorporados
+
+- `pyproject.toml`, `.gitignore`, `README.md`.
+- `configs/project.yaml`, `configs/sources.yaml`.
+- `src/sinelec/`: configuración, adquisición HTTPS, validación de datos, métricas, candidatos de modelos, orquestación y CLI.
+- `scripts/run_pipeline.py`.
+- `tests/test_core.py`.
+- `notebooks/01_experimentation.ipynb`.
+- Estructura `data/raw`, `data/interim`, `data/processed`, `data/external`, `outputs`.
+- `.github/workflows/tests.yml`.
+
+## Funcionalidad implementada
+
+1. Carga y validación de YAML.
+2. Descarga HTTPS de fuentes explícitas, reintentos, estado HTTP, SHA-256 opcional, escritura atómica y sidecar de procedencia.
+3. Validación CSV: esquema, valores finitos, tipos de evidencia, duplicados y consistencia de unidades de flujo por unidad.
+4. Métricas MAE, RMSE, R² y MAPE; MAPE queda indefinido cuando el objetivo contiene ceros.
+5. Fábrica de baselines lineal, polinómico cuadrático, Random Forest y Extra Trees. Los estimadores se construyen, pero no se entrenan.
+6. Manifiesto JSON por ejecución con commit, configuración, versiones, hash del dataset, entorno, estado, advertencias y limitaciones.
+7. Bloqueo explícito ante ausencia de datos; no se producen métricas empíricas ni resultados ficticios.
+
+## Límites deliberados
+
+- El registro de fuentes está vacío hasta verificar URL, versión, licencia, fecha y unidades.
+- Validar el CSV no demuestra comparabilidad física: se requiere revisar combustible, modo, base de medición, condiciones y localizador documental.
+- No se ejecuta entrenamiento hasta aprobar protocolo por unidad/modo, tamaño muestral, partición y control de leakage.
+- El código aún no ha sido instalado ni ejecutado en el entorno local del usuario. El estado de pytest y del notebook queda pendiente de ejecución real.
+- No se añaden PyTorch, CUDA ni torchvision sin necesidad demostrada.
+
+## Comandos
+
+```powershell
+python -m pip install -e ".[dev]"
+python -m pytest -q
+python scripts/run_pipeline.py acquire --config configs/project.yaml
+python scripts/run_pipeline.py audit --config configs/project.yaml
+python scripts/run_pipeline.py run --config configs/project.yaml
+```
+
+## Criterio para fase 2
+
+Incorporar curvas originales con procedencia comprobable; definir catálogo de unidades y modos; revisar conversiones y condiciones de referencia; aprobar particiones y baselines; entonces implementar entrenamiento, validación y comparación.
