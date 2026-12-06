@@ -42,9 +42,12 @@ La adquisición procesa solo las fuentes registradas en `configs/sources.yaml`. 
 El CSV de `data/processed/fuel_curves.csv` debe incluir:
 
 - `unit_id`: identificador estable de unidad.
+- `operating_mode`: modo de operación documentado.
+- `fuel_type`: combustible documentado.
 - `power_mw`: potencia activa en MW.
 - `fuel_flow`: flujo de combustible.
 - `fuel_unit`: unidad explícita (p. ej. m3/h o kg/h, según fuente).
+- `fuel_basis`: base/condición del flujo, o `not_documented` cuando la fuente no la especifique.
 - `source_id`: identificador de la fuente.
 - `source_locator`: página, tabla, figura o localizador preciso.
 - `evidence_type`: `measured`, `documented_reference` o `estimated`.
