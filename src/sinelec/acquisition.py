@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import time
 import urllib.error
 import urllib.request
@@ -27,8 +28,10 @@ def sha256_file(path: Path) -> str:
 def download_source(source: dict[str, Any], raw_dir: Path, *, retries: int = 3, timeout: int = 30) -> dict[str, Any]:
     """Download a registered HTTPS URL, verify integrity, and write provenance.
 
-    Existing files are reused only when a registered SHA-256 matches. Without
-    a digest, an existing file is not assumed valid and the source is fetched.
+    Existing files are reused only when their provenance sidecar and digest
+    match the current source registration. Existing raw files are never
+    overwritten; use a new versioned filename to acquire a changed source.
+    Optional bearer authentication is read from a named environment variable.
     """
     required = ("id", "url", "filename", "license", "version", "units", "source_date")
     missing = [key for key in required if not source.get(key)]
@@ -44,12 +47,35 @@ def download_source(source: dict[str, Any], raw_dir: Path, *, retries: int = 3, 
     raw_dir.mkdir(parents=True, exist_ok=True)
     destination = raw_dir / filename
     expected = source.get("sha256")
-    if destination.is_file() and expected:
+    sidecar = destination.with_suffix(destination.suffix + ".provenance.json")
+    if destination.exists():
+        if not destination.is_file() or not sidecar.is_file():
+            raise AcquisitionError(
+                f"Raw file already exists without verifiable provenance: {destination}. "
+                "Preserve it and register a new versioned filename."
+            )
+        try:
+            previous = json.loads(sidecar.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise AcquisitionError(f"Invalid provenance sidecar for {destination}: {exc}") from exc
         actual = sha256_file(destination)
-        if actual.lower() == str(expected).lower():
+        same_registration = all(previous.get(key) == source.get(key)
+                                for key in ("source_id", "url", "source_date", "version", "license", "units"))
+        if same_registration and previous.get("sha256") == actual and (not expected or expected == actual):
             return {"source_id": source["id"], "status": "reused", "path": str(destination),
                     "sha256": actual, "url": source["url"]}
-    request = urllib.request.Request(str(source["url"]), headers={"User-Agent": "SINELEC-2026-P01/0.1.0"})
+        raise AcquisitionError(
+            f"Existing raw file does not match this source registration: {destination}. "
+            "Raw originals are immutable; register a new versioned filename."
+        )
+    headers = {"User-Agent": "SINELEC-2026-P01/0.1.0"}
+    token_env = source.get("bearer_token_env")
+    if token_env:
+        token = os.getenv(str(token_env))
+        if not token:
+            raise AcquisitionError(f"Required environment variable {token_env} is not set")
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(str(source["url"]), headers=headers)
     last_error: Exception | None = None
     payload: bytes | None = None
     for attempt in range(1, retries + 1):
@@ -82,7 +108,6 @@ def download_source(source: dict[str, Any], raw_dir: Path, *, retries: int = 3, 
         "license": source["license"], "units": source["units"], "sha256": digest,
         "bytes": len(payload), "http_status": 200,
     }
-    sidecar = destination.with_suffix(destination.suffix + ".provenance.json")
     sidecar.write_text(json.dumps(provenance, indent=2, ensure_ascii=False), encoding="utf-8")
     LOGGER.info("Downloaded source %s (%s bytes)", source["id"], len(payload))
     return {"source_id": source["id"], "status": "downloaded", "path": str(destination),
