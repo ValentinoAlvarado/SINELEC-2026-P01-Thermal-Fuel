@@ -32,6 +32,21 @@ def _file_hash(path: Path) -> str:
             digest.update(chunk)
     return digest.hexdigest()
 
+def _raw_source_provenance(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
+    """Read source sidecars without changing raw source files."""
+    records: list[dict[str, Any]] = []
+    warnings: list[str] = []
+    raw_dir = root / "data" / "raw"
+    if not raw_dir.is_dir():
+        return records, warnings
+    for sidecar in sorted(raw_dir.glob("*.provenance.json")):
+        try:
+            records.append(json.loads(sidecar.read_text(encoding="utf-8")))
+        except (OSError, json.JSONDecodeError) as exc:
+            warnings.append(f"Could not read provenance sidecar {sidecar.name}: {exc}")
+    return records, warnings
+
+
 def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
     """Create a traceable run and block explicitly when no validated data exists.
 
@@ -61,6 +76,8 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
     else:
         warnings.append(f"Dataset not found: {dataset_path}")
     device_info = detect_device(config.get("execution", {}).get("device", "auto"))
+    source_records, source_warnings = _raw_source_provenance(root)
+    warnings.extend(source_warnings)
     manifest = {
         "experiment_id": run_id, "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "status": status, "commit": _git_commit(root),
@@ -69,8 +86,11 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
                      "pandas": pd.__version__, "scikit_learn": sklearn.__version__},
         "configuration": config,
         "data": {"path": str(dataset_path), "sha256": _file_hash(dataset_path) if dataset_path.is_file() else None,
-                 "audit": dataset_info},
-        "models": [], "seeds": {"project_seed": config.get("project", {}).get("seed")},
+                 "audit": dataset_info, "source_provenance": source_records},
+        "models": {"candidates": ["linear_regression", "polynomial_regression", "random_forest", "extra_trees"],
+                   "settings": config.get("models", {}), "trained": []},
+        "partition": None,
+        "seeds": {"project_seed": config.get("project", {}).get("seed")},
         "hardware": {"processor": platform.processor(), "machine": platform.machine(), "compute": device_info},
         "metrics": metrics, "warnings": warnings,
         "limitations": ["No source datasets are registered in configs/sources.yaml.",
