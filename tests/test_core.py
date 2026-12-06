@@ -8,7 +8,7 @@ from sinelec.data import DataValidationError, validate_dataset
 from sinelec.metrics import regression_metrics
 from sinelec.models import build_candidate_models
 
-REQUIRED = ["unit_id", "power_mw", "fuel_flow", "fuel_unit", "source_id", "source_locator", "evidence_type"]
+REQUIRED = ["unit_id", "operating_mode", "fuel_type", "power_mw", "fuel_flow", "fuel_unit", "fuel_basis", "source_id", "source_locator", "evidence_type"]
 
 def test_project_configuration_loads() -> None:
     config = load_yaml("configs/project.yaml")
@@ -18,8 +18,8 @@ def test_project_configuration_loads() -> None:
 def test_dataset_schema_accepts_documented_observations(tmp_path) -> None:
     path = tmp_path / "curves.csv"
     pd.DataFrame([
-        ["UNIT-A", 10.0, 100.0, "m3/h", "DOC-1", "p. 10, Table 2", "documented_reference"],
-        ["UNIT-A", 20.0, 180.0, "m3/h", "DOC-1", "p. 10, Table 2", "documented_reference"],
+        ["UNIT-A", "combined_cycle", "natural_gas", 10.0, 100.0, "m3/h", "not_documented", "DOC-1", "p. 10, Table 2", "documented_reference"],
+        ["UNIT-A", "combined_cycle", "natural_gas", 20.0, 180.0, "m3/h", "not_documented", "DOC-1", "p. 10, Table 2", "documented_reference"],
     ], columns=REQUIRED).to_csv(path, index=False)
     result = validate_dataset(path, REQUIRED)
     assert result["rows"] == 2
@@ -27,14 +27,14 @@ def test_dataset_schema_accepts_documented_observations(tmp_path) -> None:
 
 def test_dataset_rejects_mixed_fuel_units(tmp_path) -> None:
     path = tmp_path / "mixed.csv"
-    pd.DataFrame([["A", 10, 20, "m3/h", "S", "p1", "measured"],
-                  ["A", 20, 30, "kg/h", "S", "p2", "measured"]], columns=REQUIRED).to_csv(path, index=False)
+    pd.DataFrame([["A", "CC", "gas", 10, 20, "m3/h", "standard", "S", "p1", "measured"],
+                  ["A", "CC", "gas", 20, 30, "kg/h", "standard", "S", "p2", "measured"]], columns=REQUIRED).to_csv(path, index=False)
     with pytest.raises(DataValidationError, match="mixes fuel_flow units"):
         validate_dataset(path, REQUIRED)
 
 def test_dataset_rejects_unknown_evidence_type(tmp_path) -> None:
     path = tmp_path / "bad.csv"
-    pd.DataFrame([["A", 1, 2, "m3/h", "S", "p1", "synthetic"]], columns=REQUIRED).to_csv(path, index=False)
+    pd.DataFrame([["A", "CC", "gas", 1, 2, "m3/h", "standard", "S", "p1", "synthetic"]], columns=REQUIRED).to_csv(path, index=False)
     with pytest.raises(DataValidationError, match="Unknown evidence_type"):
         validate_dataset(path, REQUIRED)
 
