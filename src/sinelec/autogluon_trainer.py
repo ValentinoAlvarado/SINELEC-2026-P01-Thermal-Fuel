@@ -134,6 +134,10 @@ def validate_partition_frames(
         group_sets[name] = set(
             frame[list(group_columns)].astype(str).itertuples(index=False, name=None)
         )
+    unit_sets = {
+        name: set(frame["unit_id"].astype(str).unique().tolist())
+        for name, frame in splits.items()
+    }
     names = list(group_sets)
     for index, left in enumerate(names):
         for right in names[index + 1:]:
@@ -142,6 +146,11 @@ def validate_partition_frames(
                 sample = sorted(overlap)[:5]
                 raise AutoGluonTrainingError(
                     f"Group leakage between {left} and {right} on {group_columns}: {sample}"
+                )
+            shared_units = unit_sets[left] & unit_sets[right]
+            if shared_units:
+                raise AutoGluonTrainingError(
+                    f"Unit leakage between {left} and {right}; units must be disjoint: {sorted(shared_units)[:5]}"
                 )
 
     return {
