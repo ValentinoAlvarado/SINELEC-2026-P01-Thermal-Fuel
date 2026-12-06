@@ -62,3 +62,78 @@ Run de GitHub Actions: https://github.com/ValentinoAlvarado/SINELEC-2026-P01-The
 ## Criterio para fase 2
 
 Incorporar curvas originales con procedencia comprobable; definir catálogo de unidades y modos; revisar conversiones y condiciones de referencia; aprobar particiones y baselines; entonces implementar entrenamiento, validación y comparación.
+
+---
+
+# Informe de implementación — fase 2: AutoGluon Tabular
+
+**Fecha:** 2026-12-05  
+**Alcance:** integración opcional de AutoGluon, CLI, configuración YAML, notebook, comparación con baselines y controles de partición.
+
+## Auditoría previa
+
+- `pyproject.toml`: proyecto requiere Python >=3.13; AutoGluon no formaba parte de dependencias.
+- `src/sinelec/models.py`: ya contenía fábrica de regresión lineal, polinómica, Random Forest y Extra Trees.
+- `src/sinelec/data.py`: validaba esquema y coherencia básica de unidades, pero no creaba particiones.
+- `src/sinelec/experiments.py`: bloqueaba entrenamiento y documentaba protocolo pendiente.
+- `src/sinelec/metrics.py`: implementaba MAE, RMSE, R² y MAPE.
+- `configs/project.yaml`: dataset y parámetros de modelos; no existían archivos train/validation/test.
+- `notebooks/01_experimentation.ipynb`: notebook único de orquestación sin entrenamiento científico.
+- Tests preexistentes: fueron inspeccionados en GitHub. No se ejecutaron en un entorno Python local durante esta modificación.
+
+## Decisión arquitectónica
+
+No se creó `src/sinelec/models/` porque ya existe `src/sinelec/models.py`; crear un directorio con el mismo nombre produciría conflicto de importación. Se implementó `src/sinelec/autogluon_trainer.py`, reutilizando la fábrica de modelos y las métricas existentes.
+
+## Archivos creados
+
+- `src/sinelec/autogluon_trainer.py`: carga y validación de particiones, protección contra leakage, entrenamiento, predicciones, leaderboard, importancia de variables, métricas, comparación de baselines, análisis por rango de carga y manifiesto.
+- `scripts/train_autogluon.py`: comando de terminal.
+- `configs/autogluon.yaml`: problema, métrica, preset, tiempo, semilla, rutas, predictores permitidos y configuración de partición.
+- `tests/test_autogluon.py`: pruebas de validación física, leakage, separación de grupos, bloqueo, artefactos y smoke test real opcional.
+
+## Archivos modificados
+
+- `pyproject.toml`: extra opcional `autogluon` basado en `autogluon.tabular[lightgbm,catboost]`; no se añade AutoGluon a las dependencias base.
+- `notebooks/01_experimentation.ipynb`: nueva sección 9, invocando el módulo de entrenamiento; el notebook ahora tiene 29 celdas y 14 secciones.
+- `README.md`: instalación, comando, estructura de particiones, controles científicos y limitaciones.
+
+## Controles de integridad
+
+- Target fijo: `fuel_flow`.
+- Problema y métrica AutoGluon explícitos: regresión y RMSE.
+- Lista permitida de predictores; por defecto, únicamente `power_mw`.
+- Se rechazan `unit_id`, `source_id`, `source_locator`, `fuel_flow`, `fuel_unit`, `fuel_basis`, `fuel_type`, `evidence_type`, IDs de adquisición/ventana/fila y timestamps como predictores.
+- Se exige base física verificada y una única unidad de flujo, combustible y base para las tres particiones.
+- Se exigen train, validation y test independientes, manifiesto aprobado y coincidencia de SHA-256.
+- Se rechaza cualquier combinación `unit_id/operating_mode` compartida entre particiones.
+- La partición validation se usa para la selección interna de AutoGluon. El leaderboard no se calcula sobre el test.
+- Bagging y stacking se fijan a cero: la validación cruzada por filas de AutoGluon no equivale a folds agrupados por unidad/modo y podría filtrar información entre adquisiciones.
+- Los baselines existentes se ajustan con train y se evalúan en el mismo test. PCHIP queda explícitamente no aplicable a holdout de grupos no vistos, porque la interpolación dentro de una curva no generaliza a una unidad/modo excluida.
+
+## Estado de ejecución
+
+- Se consultó la documentación actual de AutoGluon: declara soporte para Python 3.10–3.13 y Windows; la instalación modular permite instalar solo `autogluon.tabular` con extras elegidos. La documentación también advierte que Windows puede requerir atención específica de instalación. No se instaló AutoGluon en esta sesión.
+- No se ejecutaron `pip install -e ".[autogluon,dev]"`, `pip check` ni `pytest` en el entorno Windows/Python 3.13.2 del proyecto.
+- Se añadió un smoke test que ejecuta AutoGluon real cuando el extra está instalado; queda omitido en entornos sin la dependencia. Las pruebas unitarias del flujo usan un predictor controlado y no equivalen a validar el motor AutoGluon real.
+- No hay particiones aprobadas en el repositorio. Por ello, el comando debe devolver `BLOCKED`, sin métricas científicas. No se ha entrenado ningún modelo ni se han generado resultados experimentales.
+- No se declara validada la persistencia real de AutoGluon hasta ejecutar el smoke test con la dependencia instalada.
+
+## Comandos requeridos
+
+```powershell
+python -m pip install -e ".[autogluon,dev]"
+python -m pip check
+python -m pytest -q
+python scripts/train_autogluon.py --config configs/autogluon.yaml
+```
+
+## Limitaciones abiertas
+
+1. No existe todavía un constructor aprobado de particiones científicas; deben generarse y documentarse train/validation/test agrupados.
+2. El esquema original no contiene una columna explícita `acquisition_id`; el agrupamiento por `unit_id + operating_mode` es conservador, pero el protocolo debe confirmar que esa granularidad es suficiente para no separar ventanas de una adquisición.
+3. No se ha verificado la disponibilidad de wheels ni la instalación efectiva de AutoGluon 1.6.x en el entorno Windows del proyecto.
+4. No se han ejecutado tests, entrenamiento, comparación ni exportación real en esta sesión.
+5. PCHIP requiere una evaluación específica de interpolación dentro de curvas, que no es equivalente a la generalización por grupos no vistos.
+
+**Conclusión:** integración de código y controles publicada; integración del motor en el entorno y validación científica pendientes. No se reportan métricas ni superioridad de modelos.
