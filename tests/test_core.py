@@ -53,7 +53,7 @@ def test_candidate_models_are_unfitted_and_deterministic() -> None:
     settings = {"polynomial_degree": 2, "n_estimators": 25, "min_samples_leaf": 1}
     first = build_candidate_models(seed=17, settings=settings)
     second = build_candidate_models(seed=17, settings=settings)
-    assert set(first) == {"linear_regression", "quadratic_polynomial", "random_forest", "extra_trees"}
+    assert set(first) == {"linear_regression", "polynomial_regression", "random_forest", "extra_trees"}
     assert first["random_forest"].random_state == second["random_forest"].random_state == 17
 
 
