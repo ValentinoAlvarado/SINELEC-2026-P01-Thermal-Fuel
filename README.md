@@ -65,3 +65,24 @@ python -m pytest -q
 ```
 
 Documentación: `docs/INITIAL_AUDIT.md`, `docs/SOFTWARE_ENGINEERING_STANDARD.md`, `docs/DATA_SOURCE_REGISTER.md`, `docs/IMPLEMENTATION_STATUS.md`.
+
+## AutoGluon Tabular (opcional)
+
+La integración se instala por separado para no añadir su árbol de dependencias al entorno base:
+
+```powershell
+python -m pip install -e ".[autogluon,dev]"
+python -m pip check
+python -m pytest -q
+python scripts/train_autogluon.py --config configs/autogluon.yaml
+```
+
+Configuración: `configs/autogluon.yaml`. Implementación: `src/sinelec/autogluon_trainer.py`.
+
+**El entrenamiento está bloqueado por diseño hasta que exista un protocolo de partición aprobado.** Deben existir tres CSV independientes (`train.csv`, `validation.csv`, `test.csv`) y `partition_manifest.json` bajo `data/processed/splits/`. El manifiesto debe contener `protocol_status: approved`, `protocol_id`, `approved_by`, `approved_at`, `strategy`, `group_columns` y SHA-256 de los tres archivos en `files_sha256`. Los hashes se verifican antes de entrenar.
+
+La separación por defecto agrupa `unit_id` y `operating_mode`: una combinación no puede aparecer en más de una partición. Se requiere base de combustible documentada y una unidad de flujo homogénea. Los predictores están en una lista permitida explícita; por defecto solo `power_mw`. Se excluyen IDs, localizadores, target y metadatos físicos. No se habilitan bagging ni stacking por filas (`num_bag_folds=0`, `num_stack_levels=0`) porque AutoGluon no recibe aquí folds agrupados personalizados; habilitarlos podría reintroducir leakage. La partición validation se entrega explícitamente a AutoGluon para selección interna. El test científico se utiliza una sola vez para la evaluación final, nunca para construir el leaderboard interno.
+
+El pipeline genera modelo persistido, leaderboard de validación interna, predicciones, métricas y manifiesto. Los baselines lineal, polinómico, Random Forest y Extra Trees se ajustan sobre el mismo train y se comparan sobre el mismo test. PCHIP queda marcado como no aplicable a la evaluación por grupos no vistos: la interpolación dentro de la curva no puede validarse en una unidad/modo que se mantiene fuera del entrenamiento.
+
+El smoke test con AutoGluon real se ejecuta si el extra está instalado; sin ese extra, las pruebas unitarias usan un predictor controlado para comprobar el flujo y los artefactos. El predictor real no se declara validado hasta ejecutar dicho smoke test en el entorno objetivo Windows/Python 3.13.2.
