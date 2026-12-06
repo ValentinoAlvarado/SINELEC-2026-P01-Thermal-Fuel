@@ -9,8 +9,10 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+import numpy as np
 import pandas as pd
 import sklearn
+import yaml
 from . import __version__
 from .config import project_root, resolve_path
 from .data import DataValidationError, validate_dataset
@@ -80,11 +82,13 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
     )
     warnings.extend(source_warnings)
     manifest = {
-        "experiment_id": run_id, "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "experiment_id": run_id, "run_name": config.get("experiment", {}).get("run_name"),
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "status": status, "commit": _git_commit(root),
         "software": {"name": "sinelec-thermal-fuel", "version": __version__,
                      "python": sys.version, "platform": platform.platform(),
-                     "pandas": pd.__version__, "scikit_learn": sklearn.__version__},
+                     "numpy": np.__version__, "pandas": pd.__version__,
+                     "PyYAML": yaml.__version__, "scikit_learn": sklearn.__version__},
         "configuration": config,
         "data": {"path": str(dataset_path), "sha256": _file_hash(dataset_path) if dataset_path.is_file() else None,
                  "audit": dataset_info, "source_provenance": source_records},
@@ -94,9 +98,10 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
         "seeds": {"project_seed": config.get("project", {}).get("seed")},
         "hardware": {"processor": platform.processor(), "machine": platform.machine(), "compute": device_info},
         "metrics": metrics, "warnings": warnings,
-        "limitations": ["No source datasets are registered in configs/sources.yaml.",
-                        "No empirical training or performance comparison is performed by this bootstrap pipeline.",
-                        "Estimated values must not be represented as measurements."],
+        "limitations": (["No raw source provenance sidecars were found for this run."]
+                        if not source_records else [])
+                       + ["No empirical training or performance comparison is performed by this bootstrap pipeline.",
+                          "Estimated values must not be represented as measurements."],
     }
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     return manifest
