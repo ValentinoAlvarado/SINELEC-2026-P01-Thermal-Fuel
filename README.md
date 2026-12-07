@@ -86,3 +86,7 @@ La separación por defecto agrupa `unit_id` y `operating_mode`, y además exige 
 El pipeline genera modelo persistido, leaderboard de validación interna, predicciones, métricas y manifiesto. Los baselines lineal, polinómico, Random Forest y Extra Trees se ajustan sobre el mismo train y se comparan sobre el mismo test. PCHIP queda marcado como no aplicable a la evaluación por grupos no vistos: la interpolación dentro de la curva no puede validarse en una unidad/modo que se mantiene fuera del entrenamiento.
 
 El smoke test con AutoGluon real se ejecuta si el extra está instalado; sin ese extra, las pruebas unitarias usan un predictor controlado para comprobar el flujo y los artefactos. El predictor real no se declara validado hasta ejecutar dicho smoke test en el entorno objetivo Windows/Python 3.13.2.
+
+## Revisión bibliográfica
+
+La estrategia reproducible de búsqueda WoS, bitácora de ejecución, criterios de selección, plantilla de extracción, síntesis, brecha y delimitación científica se encuentran en [docs/literature_review/](docs/literature_review/search_strategy.md). La búsqueda WoS no se ha ejecutado desde este entorno; los conteos institucionales permanecen como NOT_RUN. El notebook principal consulta las matrices procesadas en modo de solo lectura.
