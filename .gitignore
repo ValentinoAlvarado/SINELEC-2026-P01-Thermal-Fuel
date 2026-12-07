@@ -1,1 +1,33 @@
-\n# Original multi-year COES exports are local Bronze inputs (large files)\ndata/bronze/raw/*.csv\n# Rebuildable COES normalized Silver extract\ndata/silver/coes_selected_units_power.csv\n__pycache__/\n.pytest_cache/\n.streamlit/secrets.toml\n
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+.env
+.env.*
+.ipynb_checkpoints/
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/external/*
+!data/external/.gitkeep
+outputs/*
+!outputs/.gitkeep
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Original multi-year COES exports are local Bronze inputs (large files)
+data/bronze/raw/*.csv
+# Rebuildable normalized COES Silver extract
+data/silver/coes_selected_units_power.csv
+.streamlit/secrets.toml
