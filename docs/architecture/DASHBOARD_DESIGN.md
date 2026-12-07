@@ -1,9 +1,3 @@
 # Dashboard design rationale
 
-The UI uses an operations-centre visual language: dark navy canvas, high-contrast telemetry cards, blue/cyan accents, compact sidebar navigation, interactive curve drill-down and explicit provenance. The information architecture takes cues from the COES SEIN monitoring/BI portal and Osinergmin DASSEM (sector indicators, operational monitoring, infrastructure context and data access), while adding research-specific target semantics, validation diagnostics and Bronze/Silver/Gold lineage.
-
-References:
-- COES portal: https://appserver.coes.org.pe/
-- Osinergmin DASSEM: https://www.gob.pe/9565-consultar-informacion-de-los-sistemas-energeticos
-
-Independent research prototype; not affiliated with or endorsed by COES or Osinergmin.
+The interface uses a sector-operations visual language: dark navy canvas, telemetry-style KPI cards, blue/cyan accents, compact sidebar, curve drill-down and validation diagnostics. Its information architecture is informed by the COES SEIN monitoring/BI portal and Osinergmin DASSEM (sector indicators, operational monitoring, infrastructure context and public data access). It adds research-specific target semantics and provenance. References: https://appserver.coes.org.pe/ and https://www.gob.pe/9565-consultar-informacion-de-los-sistemas-energeticos. Independent prototype; no institutional endorsement.
