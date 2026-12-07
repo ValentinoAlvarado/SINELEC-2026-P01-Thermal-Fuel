@@ -1,0 +1,11 @@
+{
+  "target":"fuel_flow_m3_h",
+  "predictor":"power_mw",
+  "rows":22,
+  "curves":4,
+  "folds_per_method":14,
+  "validation":"leave-one-interior-point-out; endpoints retained; interpolation only",
+  "best_method":"PCHIP",
+  "best_macro_MAPE_pct":0.231879,
+  "limitations":["EPEyR discrete reference points, not continuous telemetry","No generalization to unseen units or extrapolation claim","COES active power has no paired fuel-flow target"]
+}

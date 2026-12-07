@@ -1,0 +1,23 @@
+curve_id,plant,unit_or_mode,technology,fuel_type,point,power_mw,fuel_flow_m3_h,test_date,approval_or_publication_date,p0_included,source_id,source_document,source_quality,notes
+OLL_TG1,CT Olleros,CCOMB TG1,Combined-cycle gas turbine,Natural gas,P0,0,11130.77,,2026-06-22,True,COES_D478_2026,COES/D/DO/SPR-IT-010-2026,Working copy; official directory listing verified,Table 1; exact test date not available
+OLL_TG1,CT Olleros,CCOMB TG1,Combined-cycle gas turbine,Natural gas,P1,208.049,38920.43,,2026-06-22,True,COES_D478_2026,COES/D/DO/SPR-IT-010-2026,Working copy; official directory listing verified,Table 1
+OLL_TG1,CT Olleros,CCOMB TG1,Combined-cycle gas turbine,Natural gas,P2,235.031,42842.85,,2026-06-22,True,COES_D478_2026,COES/D/DO/SPR-IT-010-2026,Working copy; official directory listing verified,Table 1
+OLL_TG1,CT Olleros,CCOMB TG1,Combined-cycle gas turbine,Natural gas,P3,262.648,47151.93,,2026-06-22,True,COES_D478_2026,COES/D/DO/SPR-IT-010-2026,Working copy; official directory listing verified,Table 1
+OLL_TG1,CT Olleros,CCOMB TG1,Combined-cycle gas turbine,Natural gas,P4,289.148,51358.78,,2026-06-22,True,COES_D478_2026,COES/D/DO/SPR-IT-010-2026,Working copy; official directory listing verified,Table 1
+OLL_TG1,CT Olleros,CCOMB TG1,Combined-cycle gas turbine,Natural gas,P5,319.038,56224.67,,2026-06-22,True,COES_D478_2026,COES/D/DO/SPR-IT-010-2026,Working copy; official directory listing verified,Table 1
+FEN_CCTG,CT Fénix,CCGT1GT2 2x1,Combined-cycle gas turbine,Natural gas,P0,0,23437.29,,2026-06-22,True,COES_D478_2026,COES/D/DO/SPR-IT-010-2026,Working copy; official directory listing verified,Table 3
+FEN_CCTG,CT Fénix,CCGT1GT2 2x1,Combined-cycle gas turbine,Natural gas,P1,388.003,72852.72,,2026-06-22,True,COES_D478_2026,COES/D/DO/SPR-IT-010-2026,Working copy; official directory listing verified,Table 3
+FEN_CCTG,CT Fénix,CCGT1GT2 2x1,Combined-cycle gas turbine,Natural gas,P2,434.267,79219.49,,2026-06-22,True,COES_D478_2026,COES/D/DO/SPR-IT-010-2026,Working copy; official directory listing verified,Table 3
+FEN_CCTG,CT Fénix,CCGT1GT2 2x1,Combined-cycle gas turbine,Natural gas,P3,479.721,85944.57,,2026-06-22,True,COES_D478_2026,COES/D/DO/SPR-IT-010-2026,Working copy; official directory listing verified,Table 3
+FEN_CCTG,CT Fénix,CCGT1GT2 2x1,Combined-cycle gas turbine,Natural gas,P4,525.986,93038.82,,2026-06-22,True,COES_D478_2026,COES/D/DO/SPR-IT-010-2026,Working copy; official directory listing verified,Table 3
+FEN_CCTG,CT Fénix,CCGT1GT2 2x1,Combined-cycle gas turbine,Natural gas,P5,574.202,101222.73,,2026-06-22,True,COES_D478_2026,COES/D/DO/SPR-IT-010-2026,Working copy; official directory listing verified,Table 3
+CALLAO_G1,CT Biomasa Callao,G1,Reciprocating engine,Biogas,Min,0.63843,379.80,2023-10-28,2024-03-07,False,COES_SGI065_2024,COES/D/SGI-065-2024,Official COES approved EPEyR report,Five test levels; no no-load P0
+CALLAO_G1,CT Biomasa Callao,G1,Reciprocating engine,Biogas,Int3,0.68962,401.91,2023-10-28,2024-03-07,False,COES_SGI065_2024,COES/D/SGI-065-2024,Official COES approved EPEyR report,Five test levels
+CALLAO_G1,CT Biomasa Callao,G1,Reciprocating engine,Biogas,Int2,0.78890,452.67,2023-10-28,2024-03-07,False,COES_SGI065_2024,COES/D/SGI-065-2024,Official COES approved EPEyR report,Five test levels
+CALLAO_G1,CT Biomasa Callao,G1,Reciprocating engine,Biogas,Int1,0.88616,496.78,2023-10-28,2024-03-07,False,COES_SGI065_2024,COES/D/SGI-065-2024,Official COES approved EPEyR report,Five test levels
+CALLAO_G1,CT Biomasa Callao,G1,Reciprocating engine,Biogas,Max,0.98251,536.35,2023-10-28,2024-03-07,False,COES_SGI065_2024,COES/D/SGI-065-2024,Official COES approved EPEyR report,Five test levels
+CALLAO_G2,CT Biomasa Callao,G2,Reciprocating engine,Biogas,Min,0.63219,368.44,2023-10-28,2024-03-07,False,COES_SGI065_2024,COES/D/SGI-065-2024,Official COES approved EPEyR report,Five test levels; no no-load P0
+CALLAO_G2,CT Biomasa Callao,G2,Reciprocating engine,Biogas,Int3,0.68318,392.56,2023-10-28,2024-03-07,False,COES_SGI065_2024,COES/D/SGI-065-2024,Official COES approved EPEyR report,Five test levels
+CALLAO_G2,CT Biomasa Callao,G2,Reciprocating engine,Biogas,Int2,0.78099,440.87,2023-10-28,2024-03-07,False,COES_SGI065_2024,COES/D/SGI-065-2024,Official COES approved EPEyR report,Five test levels
+CALLAO_G2,CT Biomasa Callao,G2,Reciprocating engine,Biogas,Int1,0.87745,484.79,2023-10-28,2024-03-07,False,COES_SGI065_2024,COES/D/SGI-065-2024,Official COES approved EPEyR report,Five test levels
+CALLAO_G2,CT Biomasa Callao,G2,Reciprocating engine,Biogas,Max,0.97464,526.99,2023-10-28,2024-03-07,False,COES_SGI065_2024,COES/D/SGI-065-2024,Official COES approved EPEyR report,Five test levels
