@@ -90,3 +90,22 @@ El smoke test con AutoGluon real se ejecuta si el extra está instalado; sin ese
 ## Revisión bibliográfica
 
 La estrategia reproducible de búsqueda WoS, bitácora de ejecución, criterios de selección, plantilla de extracción, síntesis, brecha y delimitación científica se encuentran en [docs/literature_review/](docs/literature_review/search_strategy.md). La búsqueda WoS no se ha ejecutado desde este entorno; los conteos institucionales permanecen como NOT_RUN. El notebook principal consulta las matrices procesadas en modo de solo lectura.
+
+
+## P01 Bronze / Silver / Gold + dashboard
+
+The research benchmark now includes a reproducible EPEyR baseline and a Streamlit dashboard inspired by the information architecture of COES SEIN monitoring/BI and Osinergmin DASSEM.
+
+**Scientific contract:** predictor = `power_mw` (MW); target = `fuel_flow_m3_h` (m³/h). The 22 public EPEyR test points form four separate curves. COES historical CSVs contain generation power, not paired fuel-flow labels; they must not be treated as the target or merged into EPEyR curves without a verified unit/time mapping.
+
+### Six-minute validation path (Windows PowerShell)
+
+```powershell
+python -m pip install -r requirements.txt -r requirements-app.txt
+python scripts/build_data_lake.py --coes-dir data/bronze/raw
+python scripts/run_public_benchmark.py
+python -m pytest -q
+streamlit run app.py
+```
+
+The benchmark uses leave-one-interior-point-out validation (endpoints retained) and generates Gold predictions, metrics, and curve/model comparison plots. This tests interpolation on public EPEyR points; it does not establish operational generalization or unseen-unit performance. Original COES CSV extracts are intentionally excluded from Git due to size; place them in `data/bronze/raw/` locally. See `docs/architecture/BRONZE_SILVER_GOLD.md` and `docs/architecture/DASHBOARD_DESIGN.md`.
